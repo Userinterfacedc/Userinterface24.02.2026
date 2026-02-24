@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobcard Status Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: transparent;
+            --surface: #0f172a;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --radius: 12px;
+            --font: 'Inter', sans-serif;
+            --success: #22c55e;
+        }
+
+        [data-theme="light"] {
+            --surface: #ffffff;
+            --border: rgba(0, 0, 0, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+        }
+
+        /* Accent Colors */
+        [data-accent="emerald"] {
+            --accent: #10b981;
+        }
+
+        [data-accent="violet"] {
+            --accent: #8b5cf6;
+        }
+
+        [data-accent="amber"] {
+            --accent: #f59e0b;
+        }
+
+        [data-accent="rose"] {
+            --accent: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow: hidden;
+            padding: 8px;
+        }
+
+        .status-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            height: calc(100vh - 16px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+        }
+
+        .header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header h3 {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        /* Custom Scrollbar */
+        .list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .item.active {
+            background: rgba(56, 189, 248, 0.05);
+            border-color: var(--accent);
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .jc-id {
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .jc-customer {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100px;
+        }
+
+        .jc-status {
+            text-align: right;
+        }
+
+        .status-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: var(--border);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .section-label {
+            font-size: 8px;
+            color: var(--accent);
+            font-weight: 800;
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* Full View Scaling */
+        body.full-view {
+            padding: 24px;
+        }
+
+        body.full-view .status-container {
+            border: none;
+            box-shadow: none;
+            height: 100%;
+        }
+
+        body.full-view .header h3 {
+            font-size: 24px;
+        }
+
+        body.full-view .live-dot {
+            width: 12px;
+            height: 12px;
+        }
+
+        body.full-view .jc-id {
+            font-size: 28px;
+        }
+
+        body.full-view .jc-customer {
+            font-size: 18px;
+            max-width: 400px;
+        }
+
+        body.full-view .status-badge {
+            font-size: 18px;
+            padding: 8px 16px;
+        }
+
+        body.full-view .section-label {
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        body.full-view .item {
+            padding: 20px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="status-container">
+        <div class="header">
+            <div class="live-dot"></div>
+            <h3>Connected Jobcards</h3>
+        </div>
+        <div class="list" id="statusList">
+            <!-- Items injected by JS -->
+        </div>
+    </div>
+
+    <script>
+        const allPossibleJC = [
+            { id: "210033004400", customer: "Prestige Dental", section: "MODEL", status: "Work Start" },
+            { id: "220044005500", customer: "City Orthodontics", section: "IMPRESSION", status: "QI Pass" },
+            { id: "230055006600", customer: "Royal Smiles", section: "IO SCAN", status: "Section In" },
+            { id: "260227141112", customer: "Smile Clinic", section: "3D PRINT", status: "Work End" },
+            { id: "260216121815", customer: "Aesthetic Dental", section: "FINISHING", status: "Work Start" },
+            { id: "251044935812", customer: "Elite Ortho", section: "DESIGN", status: "QI Pass" },
+            { id: "280011002200", customer: "Modern Smiles", section: "ZIRCONIA", status: "Sintering" },
+            { id: "290022003300", customer: "Global Dental", section: "CERAMIC", status: "Glazing" }
+        ];
+
+        let currentActiveId = null;
+
+        function renderList(activeId = null) {
+            currentActiveId = activeId;
+            const list = document.getElementById('statusList');
+            list.innerHTML = '';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const isFullView = urlParams.get('view') === 'full';
+
+            if (isFullView) {
+                document.body.classList.add('full-view');
+            }
+
+            // Show all jobcards provided
+            const displayList = allPossibleJC;
+
+            displayList.forEach(jc => {
+                const isActive = jc.id === activeId;
+                const item = document.createElement('div');
+                item.className = `item ${isActive ? 'active' : ''}`;
+                item.style.borderLeft = isActive ? '4px solid var(--accent)' : '';
+                item.innerHTML = `
+                    <div class="item-info">
+                        <span class="jc-id">${jc.id}</span>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="jc-customer">${jc.customer}</span>
+                            <span style="font-size:9px; background:rgba(56,189,248,0.1); color:var(--accent); padding:1px 4px; border-radius:4px; font-weight:700;">${jc.units}U</span>
+                        </div>
+                    </div>
+                    <div class="jc-status">
+                        <span class="status-badge">${jc.status}</span>
+                        <span class="section-label">${jc.section}</span>
+                    </div>
+                `;
+
+                list.appendChild(item);
+            });
+        }
+
+        // Handle parent messages for theme/accent
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'THEME_UPDATE') {
+                document.documentElement.setAttribute('data-theme', event.data.theme);
+            }
+            if (event.data.type === 'ACCENT_UPDATE') {
+                document.documentElement.setAttribute('data-accent', event.data.accent);
+            }
+            if (event.data.type === 'ACTIVE_JC_UPDATE') {
+                renderList(event.data.activeId);
+            }
+            if (event.data.type === 'ACTIVE_CARDS_SYNC') {
+                // In a real app, this list would come from a server. 
+                // Here we update our internal list with the latest from parent.
+                allPossibleJC.length = 0; // Clear and replace
+                allPossibleJC.push(...event.data.cards);
+                renderList(event.data.activeId);
+            }
+        });
+
+        // Initial render
+        renderList();
+
+        // Auto-refresh simulation
+        setInterval(() => {
+            // In a real app, you'd fetch real data here
+        }, 5000);
+    </script>
+</body>
+
+</html>
